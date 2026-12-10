@@ -1,0 +1,10 @@
+.DS_Store
+/.idea/
+/build/
+/cmake-build-*/
+/bin/
+/obj/
+/SDL_Maze
+/SDL2.dll
+/SDL_Maze.depend
+/SDL_Maze.layout
