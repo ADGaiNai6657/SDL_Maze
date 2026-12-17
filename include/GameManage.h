@@ -12,19 +12,23 @@ using namespace std;
 class GameManage {
     public:
         GameManage();
-        virtual ~GameManage();
+        virtual ~GameManage() = default;
         bool initSDL();
         bool loadImage();
         bool gameLoop();
         void kill();
 
     private:
-        SDL_Window *window;
-        SDL_Surface *winSurface;
-        SDL_Surface *MapLayer;
-        SDL_Surface *ManLayer;
-        SDL_Surface *WinLayer;
-        int curX, curY;
+        SDL_Window *window{};
+        SDL_Surface *winSurface{};
+        SDL_Surface *MapLayer{};
+        SDL_Surface *ManLayer{};
+        SDL_Surface *WinLayer{};
+        int curX{}, curY{};
+        bool trail[MapSize][MapSize] = {};
+        bool quitRequested = false;
+        void drawMaze();
+        bool animateStep(int row, int column);
         int mapArray[MapSize][MapSize] = {
         {1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
         {1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1},

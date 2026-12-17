@@ -50,6 +50,8 @@
 		<Unit filename="include/GameManage.h" />
 		<Unit filename="main.cpp" />
 		<Unit filename="src/GameManage.cpp" />
+		<Unit filename="include/MazeSolver.h" />
+		<Unit filename="src/MazeSolver.cpp" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>

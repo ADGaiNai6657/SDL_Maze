@@ -1,14 +1,17 @@
 #include "GameManage.h"
+#include "MazeSolver.h"
+
+namespace {
+constexpr int ExitRow = 31;
+constexpr int ExitColumn = 36;
+constexpr Uint32 AutoStepDelay = 70;
+}
 
 
 GameManage::GameManage() {
     //ctor
     initSDL();
     loadImage();
-}
-
-GameManage::~GameManage() {
-    //dtor
 }
 
 bool GameManage::initSDL() {
@@ -37,10 +40,9 @@ bool GameManage::initSDL() {
 }
 
 bool GameManage::loadImage() {
-    SDL_Surface *temp_map,*temp_man, *temp_win;
-    temp_map = SDL_LoadBMP("map.bmp");
-    temp_man = SDL_LoadBMP("man.bmp");
-    temp_win = SDL_LoadBMP("win.bmp");
+    SDL_Surface *temp_map = SDL_LoadBMP("map.bmp");
+    SDL_Surface *temp_man = SDL_LoadBMP("man.bmp");
+    SDL_Surface *temp_win = SDL_LoadBMP("win.bmp");
 
     // make sure loads succeeded
     if(!temp_map || !temp_man || !temp_win) {
@@ -70,13 +72,31 @@ bool GameManage::loadImage() {
 bool GameManage::gameLoop() {
     static bool renderWin = false;
     SDL_Event e;
-    // render map
-    SDL_BlitSurface(MapLayer,NULL,winSurface,NULL);
+    trail[curX][curY] = true;
     while(SDL_PollEvent(&e)!=0) {
+        if (e.type == SDL_QUIT) {
+            return false;
+        }
         if(!renderWin) {
             switch(e.type) {
                 case SDL_KEYDOWN:
                 switch(e.key.keysym.sym) {
+                case SDLK_SPACE: {
+                    if (!e.key.repeat) {
+                        const auto canEnter = [this](int row, int column) {
+                            return row >= 0 && row < MapSize && column >= 0 && column < MapSize
+                                && mapArray[row][column] == 0;
+                        };
+                        const auto onStep = [this](int row, int column) {
+                            return animateStep(row, column);
+                        };
+                        renderWin = maze::findExit(curX, curY, ExitRow, ExitColumn, canEnter, onStep);
+                        if (quitRequested) {
+                            return false;
+                        }
+                    }
+                    break;
+                }
                 case SDLK_UP:// KEY_UP:
                     if(canMoveUp(curX,curY)) curX-=1;
                     break;
@@ -90,21 +110,16 @@ bool GameManage::gameLoop() {
                     if(canMoveRight(curX,curY)) curY+=1;
                     break;
                 }
+                trail[curX][curY] = true;
                 break;
             }
         }
     }
 
-    // render man
-    SDL_Rect dest;
-    dest.x = curY * MapUnit;
-    dest.y = curX * MapUnit;
-    dest.w = MapUnit;
-    dest.h = MapUnit;
-    SDL_BlitScaled(ManLayer, NULL, winSurface, &dest);
+    drawMaze();
 
     // render win 300*198 pixels
-    if(curY == 36 && curX == 31) {
+    if(curY == ExitColumn && curX == ExitRow) {
         renderWin = true;
         SDL_Rect dest_win;
         dest_win.x = (740-300)/2;
@@ -117,6 +132,48 @@ bool GameManage::gameLoop() {
     if(renderWin) {
         SDL_Delay(3000);
         return false;
+    }
+    return true;
+}
+
+void GameManage::drawMaze() {
+    SDL_BlitSurface(MapLayer, nullptr, winSurface, nullptr);
+    // render man
+    SDL_Rect dest;
+    dest.x = curY * MapUnit;
+    dest.y = curX * MapUnit;
+    dest.w = MapUnit;
+    dest.h = MapUnit;
+    SDL_BlitScaled(ManLayer, NULL, winSurface, &dest);
+
+    const Uint32 red = SDL_MapRGB(winSurface->format, 220, 0, 0);
+    for (int row = 0; row < MapSize; ++row) {
+        for (int column = 0; column < MapSize; ++column) {
+            if (trail[row][column]) {
+                SDL_Rect dot = {column * MapUnit + 2, row * MapUnit + 2, 4, 4};
+                SDL_FillRect(winSurface, &dot, red);
+            }
+        }
+    }
+}
+
+bool GameManage::animateStep(int row, int column) {
+    curX = row;
+    curY = column;
+    trail[row][column] = true;
+    drawMaze();
+    SDL_UpdateWindowSurface(window);
+
+    const Uint32 start = SDL_GetTicks();
+    Uint32 elapsed = 0;
+    SDL_Event event;
+    while (elapsed < AutoStepDelay) {
+        if (SDL_WaitEventTimeout(&event, static_cast<int>(AutoStepDelay - elapsed)) == 1
+            && event.type == SDL_QUIT) {
+            quitRequested = true;
+            return false;
+        }
+        elapsed = SDL_GetTicks() - start;
     }
     return true;
 }

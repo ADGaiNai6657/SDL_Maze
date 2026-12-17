@@ -7,6 +7,8 @@ add_executable(SDL_Maze
     main.cpp
     src/GameManage.cpp
     include/GameManage.h
+    src/MazeSolver.cpp
+    include/MazeSolver.h
 )
 
 target_compile_features(SDL_Maze PRIVATE cxx_std_11)
