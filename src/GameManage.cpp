@@ -148,9 +148,9 @@ bool GameManage::gameLoop() {
     SDL_UpdateWindowSurface(window);
     if(renderWin) {
         SDL_Delay(3000);
-        return false;
+        return false;   //胜利?sleep后返回false
     }
-    return true;
+    return true;    //失败则返回true
 }
 
 void GameManage::drawMaze() const {
