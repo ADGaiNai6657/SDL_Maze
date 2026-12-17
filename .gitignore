@@ -8,3 +8,14 @@
 /SDL2.dll
 /SDL_Maze.depend
 /SDL_Maze.layout
+
+# Local credentials and environment settings
+.env
+.env.*
+!.env.example
+.aws/
+.ssh/
+*.key
+*.pem
+*.p12
+*.pfx
