@@ -16,7 +16,7 @@ class GameManage {
         bool initSDL();
         bool loadImage();
         bool gameLoop();
-        void kill();
+        void kill() const;
 
     private:
         SDL_Window *window{};
@@ -24,12 +24,12 @@ class GameManage {
         SDL_Surface *MapLayer{};
         SDL_Surface *ManLayer{};
         SDL_Surface *WinLayer{};
-        int curX{}, curY{};
-        bool trail[MapSize][MapSize] = {};
-        bool quitRequested = false;
-        void drawMaze();
+        int curX{}, curY{}; //记录当前小人的位置
+        bool trail[MapSize][MapSize] = {};  //轨迹数组,用来记录那些点走过
+        bool quitRequested = false; //用于存储关闭游戏的请求
+        void drawMaze() const;
         bool animateStep(int row, int column);
-        int mapArray[MapSize][MapSize] = {
+        int mapArray[MapSize][MapSize] = {  //游戏地图数组
         {1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1},
         {1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1},
         {1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0, 1},
@@ -69,10 +69,11 @@ class GameManage {
         {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}
         };
 
-        bool canMoveRight(int x,int y);
-        bool canMoveLeft(int x,int y);
-        bool canMoveUp(int x,int y);
-        bool canMoveDown(int x,int y);
+        //用来检测是否可以往上下左右移动
+        bool canMoveRight(int x,int y) const;
+        bool canMoveLeft(int x,int y) const;
+        bool canMoveUp(int x,int y) const;
+        bool canMoveDown(int x,int y) const;
 };
 
 #endif // GAMEMANAGE_H
